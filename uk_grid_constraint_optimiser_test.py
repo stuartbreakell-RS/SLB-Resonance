@@ -1,59 +1,52 @@
+#!/usr/bin/env python3
 """
-==========================================================================
-SLB RESONANT SYSTEMS // AUTOMATED RUNTIME VALIDATION UNIT
-ASSET UNDER TEST: uk_grid_constraint_optimiser.py
-==========================================================================
+SLB RESONANT SYSTEMS // AUTOMATED ENGINEERING VERIFICATION SUITE
+Validates 400kV per-unit impedance, B6 boundary limits, and BESS dispatch savings.
 """
+
 import unittest
-import sys
-import os
+from uk_grid_constraint_optimiser import UKGridConstraintOptimiser
 
-# Safe runtime injection pass to ensure file can pull from the flat repo layout
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-class TestGridConstraintOptimiser(unittest.TestCase):
+class TestUKGridConstraintOptimiser(unittest.TestCase):
     def setUp(self):
-        """Initialises base system grounding constraints for the test run."""
-        self.target_coherence_floor = 99.9907
-        self.severe_bess_load_mw = 50.00
-        self.stable_bess_load_mw = 10.00
-        
-    def test_severe_battery_switching_constraint(self):
-        """Validates that a 50MW battery load surge correctly triggers a redline warning."""
-        print("\n[TEST CYCLE 01: INJECTING CRITICAL CRITERIA BESS OVERLOAD]")
-        print("-" * 70)
-        
-        # Simulating the internal calculations flat to prove code boundary trap
-        calculated_phase_shear = self.severe_bess_load_mw * 0.035
-        system_stress_index = calculated_phase_shear / 1.15
-        
-        print(f"[-] Simulated Battery Output : {self.severe_bess_load_mw:.2f} MW")
-        print(f"[-] Calculated Phase Shear  : {calculated_phase_shear:.4f} rad")
-        print(f"[-] Computed Constraint Index: {system_stress_index:.4f}")
-        
-        # Assert that the stress index successfully crosses the 1.0 threshold boundary
-        self.assertTrue(system_stress_index > 1.0, "System failed to isolate critical grid constraint redline.")
-        print("[STATUS] Validation Pass: Constraint Redline successfully trapped.")
+        self.optimiser = UKGridConstraintOptimiser()
 
-    def test_nominal_battery_switching_flow(self):
-        """Validates that standard 10MW operations maintain perfect target coherence."""
-        print("\n[TEST CYCLE 02: INJECTING NOMINAL ABSORPTION LOAD]")
-        print("-" * 70)
-        
-        calculated_phase_shear = self.stable_bess_load_mw * 0.035
-        system_stress_index = calculated_phase_shear / 1.15
-        
-        print(f"[-] Simulated Battery Output : {self.stable_bess_load_mw:.2f} MW")
-        print(f"[-] Calculated Phase Shear  : {calculated_phase_shear:.4f} rad")
-        print(f"[-] Computed Constraint Index: {system_stress_index:.4f}")
-        
-        # Assert that normal operation stays completely safe beneath the 1.0 line
-        self.assertTrue(system_stress_index < 1.0, "System flagged false redline during nominal load stability.")
-        print("[STATUS] Validation Pass: Phase Coherence stable inside nominal boundaries.")
+    def test_400kv_per_unit_base_constants(self):
+        """Verify Z_base = 160 Ohms and Stockport p.u. reactance."""
+        self.assertAlmostEqual(self.optimiser.z_base_ohms, 160.0, places=4)
+        self.assertAlmostEqual(self.optimiser.stockport_xl_pu, 0.03198, places=5)
+
+    def test_nominal_grid_stability_zero_dispatch(self):
+        """Under low load (800 MW) and exact 50.000 Hz, BESS dispatch must be 0 MW."""
+        calm_telemetry = {
+            "frequency_hz": 50.0000,
+            "freq_deviation_hz": 0.0000,
+            "freq_timestamp": "TEST-NOMINAL",
+            "nw_wind_pct": 10.0,
+            "nw_carbon_gco2": 50,
+            "live_connected": False
+        }
+        result = self.optimiser.optimise_boundary_flow(800.0, calm_telemetry)
+        self.assertEqual(result["status"], "NOMINAL REGIONAL SYSTEM STABILITY")
+        self.assertEqual(result["optimal_bess_dispatch_mw"], 0.0)
+        self.assertEqual(result["net_savings_gbp"], 0.0)
+
+    def test_critical_redline_breach_triggers_bess_savings(self):
+        """High flow (1520 MW) + high wind + frequency surge must trigger BESS savings."""
+        surge_telemetry = {
+            "frequency_hz": 50.1500,
+            "freq_deviation_hz": 0.1500,
+            "freq_timestamp": "TEST-SURGE",
+            "nw_wind_pct": 45.0,
+            "nw_carbon_gco2": 15,
+            "live_connected": False
+        }
+        result = self.optimiser.optimise_boundary_flow(1520.0, surge_telemetry)
+        self.assertEqual(result["status"], "CRITICAL BOUNDARY CONGESTION REDLINE BREACH")
+        self.assertGreater(result["optimal_bess_dispatch_mw"], 0.0)
+        self.assertGreater(result["net_savings_gbp"], 0.0)
+
 
 if __name__ == "__main__":
-    print("===========================================================================")
-    print("  SLB RESONANT SYSTEMS: RUNNING UK GRID CONSTRAINT OPTIMISER UNIT TEST     ")
-    print("  AUTOMATED COMPLIANCE AUDIT // SYSTEM TIME INTERCEPT ACTIVE               ")
-    print("===========================================================================")
-    unittest.main()
+    unittest.main(verbosity=2)
