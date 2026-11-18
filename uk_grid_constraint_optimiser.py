@@ -28,10 +28,11 @@ class UKGridConstraintOptimiser:
         self.golborne_xl_ohms = 3.3566
         self.golborne_xl_pu = self.golborne_xl_ohms / self.z_base_ohms    # 0.02098 p.u.
 
-        # Constraint Economics (GBP)
-        self.redline_surcharge_rate_gbp_mw = 42500.0
-        self.preemptive_rate_gbp_mw = 1250.0
-        self.bess_dispatch_cost_gbp_mw = 85.0  # Typical Battery Energy Storage dispatch cost
+        # Real UK NESO Balancing Mechanism Economics (GBP per MWh, scaled per 5-min interval)
+        self.interval_hours = 5.0 / 60.0            # 0.08333 hours (5-minute telemetry window)
+        self.redline_surcharge_rate_gbp_mw = 115.0  # £115/MWh typical B6 wind curtailment + balancing cost
+        self.preemptive_rate_gbp_mw = 45.0          # £45/MWh preemptive flexibility reserve rate
+        self.bess_dispatch_cost_gbp_mw = 18.0       # £18/MWh BESS cycling & throughput cost
 
     def _get_json(self, host, path, params=None):
         query = urllib.parse.urlencode(params) if params else ""
@@ -126,17 +127,17 @@ class UKGridConstraintOptimiser:
         if impedance_stress_index >= 1.15 or active_flow_mw > self.b6_boundary_limit_mw:
             status = "CRITICAL BOUNDARY CONGESTION REDLINE BREACH"
             redline_excess_mw = max(0.0, effective_stress_mw - self.b6_boundary_limit_mw)
-            unmitigated_cost_gbp = redline_excess_mw * self.redline_surcharge_rate_gbp_mw
+            unmitigated_cost_gbp = redline_excess_mw * self.interval_hours * self.redline_surcharge_rate_gbp_mw
         elif impedance_stress_index >= 0.95 or active_flow_mw > safe_ceiling_mw:
             status = "WARNING: APPROACHING THERMAL / PHASE STABILITY EDGE"
-            unmitigated_cost_gbp = excess_above_safe_mw * self.preemptive_rate_gbp_mw
+            unmitigated_cost_gbp = excess_above_safe_mw * self.interval_hours * self.preemptive_rate_gbp_mw
         else:
             status = "NOMINAL REGIONAL SYSTEM STABILITY"
 
         # Solve optimal BESS (Battery Energy Storage System) absorption dispatch (MW)
         optimal_bess_dispatch_mw = min(active_flow_mw * 0.25, excess_above_safe_mw)
         optimised_flow_mw = active_flow_mw - optimal_bess_dispatch_mw
-        optimisation_cost_gbp = optimal_bess_dispatch_mw * self.bess_dispatch_cost_gbp_mw
+        optimisation_cost_gbp = optimal_bess_dispatch_mw * self.interval_hours * self.bess_dispatch_cost_gbp_mw
         net_savings_gbp = max(0.0, unmitigated_cost_gbp - optimisation_cost_gbp)
 
         # Print Corporate Engineering Scorecard
