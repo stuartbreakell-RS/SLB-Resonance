@@ -1,18 +1,18 @@
-# SLB Resonant Systems // Phase 0 Local Data Evaluation Ingest Token
+# Pilot Evaluation Intake Form
 
-To execute a 14-day contingent system optimisation check under our standard terms (Fixed at £7,500, fully waived if zero structural redlines or network energy leaks are isolated), populate the fields below and transmit the plain-text block directly to our secure node: stuart@slbresonantsystems.com
+If you would like to evaluate the **UK Grid Constraint Optimiser** using specific substation, corridor, or battery storage parameters, please email the details below to **stuart@slbresonantsystems.com**.
 
 ```text
-===========================================================================
- [SYSTEM INGEST SEQUENCE // SLB-CORE-INGRESS-V1.1.0]
-===========================================================================
- Corporate/Utility Entity:      [Insert Corporate Domain Name]
- Technical Lead Person:          [Insert Name & Job Title]
- Target Infrastructure Node:     [e.g., Substation, Hydraulic Channel, RF Link]
- Active Operational Failure:     [e.g., Thermal Sag, Signal Jitter, Cavitation]
- Data Payload Medium:            [Cryptographically Secure CSV / Logs Only]
-===========================================================================
+SLB RESONANT SYSTEMS — PILOT EVALUATION REQUEST
+-----------------------------------------------------------------
+Organisation / Company Name : [Enter organisation name]
+Primary Contact & Role      : [Enter name and job title]
+Target Grid Node / Boundary : [e.g., B6 Boundary, Stockport 400kV, BESS Site]
+Primary Objective           : [e.g., Curtailment reduction, BESS sizing, Phase modelling]
+Data Format Available       : [e.g., Half-hourly CSV, Elexon/NESO feed, Custom parameters]
+-----------------------------------------------------------------
 ```
 
-### Protocol Boundaries (The Sovereign Rule)
-Under our strict architectural protocols, SLB Resonant Systems operates on an Outputs-Only delivery matrix. Zero underlying multi-physics source code, raw mathematical tensors, or Python execution environments are distributed to external networks. Enterprise clients receive pure, cryptographically secure optimisation licenses delivered directly to operational command dashboards to protect proprietary mechanics.
+## Evaluation Terms
+* All shared network parameters and telemetry files are treated as strictly confidential and covered under mutual NDA upon request.
+* Initial prototype benchmarking is scoped collaboratively based on data availability and project objectives.

@@ -1,7 +1,14 @@
-# 🔒 SLB RESONANT SYSTEMS SOVEREIGN ENGINE LICENSE
-### PERSISTENT STATE REGISTRY LOCK // ALL RIGHTS RESERVED
+# SLB Resonant Systems — Evaluation & Source-Available Licence
 
-This repository and its standalone component modules (including all 'echo_', 'trisolaris_', 'vulcan_', 'neptune_', 'triton_', 'chronos_', and 'helios_' execution paths) are open-source strictly for public peer evaluation and engineering cluster verification.
-1. **PROHIBITION OF COMMERCIAL DEPLOYMENT**: Under no circumstances may any portion of this codebase, its underlying mathematical scaling formulas, or its multi-physics phase coherence algorithms be deployed in production, commercial enterprise networks, or utility grid infrastructures without an explicit, signed commercial execution deed from the author.
-2. **ASSET-USE RESTRICTIONS**: Access is granted non-exclusively and asset-use restricted only. Unauthorized reproduction, derivative restructuring, plagiarism, or modification of these modules for corporate deployment is strictly prohibited.
-3. **VERIFICATION PIPELINE ENFORCEMENT**: Formal system validation inquiries and commercial procurement deeds must be routed exclusively to the corporate verification node: stuart@slbresonantsystems.com.
+Copyright (c) 2026 Stuart Breakell / SLB Resonant Systems. All rights reserved.
+
+## 1. Permitted Evaluation & Research Use
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software") to view, run, and test the Software strictly for **non-commercial evaluation, academic research, and technical peer review**.
+
+## 2. Commercial Use Restriction
+You may **not** deploy, integrate, sublicense, or use this Software—or any derivative works based on its algorithms—in any commercial, production, or revenue-generating energy, utility, or industrial environment without a separate written commercial licence executed by Stuart Breakell (SLB Resonant Systems).
+
+## 3. Disclaimer of Warranty
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. IN NO EVENT SHALL THE AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
+
+For commercial licensing enquiries, contact: **stuart@slbresonantsystems.com**
