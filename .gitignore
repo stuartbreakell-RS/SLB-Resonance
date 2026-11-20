@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 *_backup.py
 b6_live_validation_log.csv
+logger_status.log
+B6_EMPIRICAL_BENCHMARK_REPORT.md
