@@ -1,98 +1,99 @@
-import math
-import matplotlib.pyplot as plt
-
-# Telemetry data matching our terminal simulation scorecard
-cycles = list(range(1, 11))
-baseline_sag = 187.90
-target_floor = 24.82
-
-# Compute the exponential decay profile across 10 tracking vectors
-sag_profile = [target_floor + (baseline_sag - target_floor) * math.exp(-c / 3.0) for c in cycles]
-
-# Initialize dark-mode layout parameters
-plt.style.use('dark_background')
-fig, ax1 = plt.subplots(figsize=(8, 4.5))
-
-# Configure line plot for Thermal Sag
-color_sag = '#ff4d4d' # High-impact signal red
-ax1.set_xlabel('Optimization Cycles (t)', color='#cccccc', fontweight='bold')
-ax1.set_ylabel('Thermal Sag (mm)', color=color_sag, fontweight='bold')
-line1 = ax1.plot(cycles, sag_profile, color=color_sag, linewidth=2.5, marker='o', label='Thermal Sag (mm)')
-ax1.tick_params(axis='y', labelcolor=color_sag)
-ax1.set_xticks(cycles)
-
-# Create an independent secondary axis for Grid Headroom scaling
-ax2 = ax1.twinx()
-color_headroom = '#00ffcc' # Core system neon green
-headroom_profile = [97.4219 - (15.2 * math.exp(-c / 3.0)) for c in cycles]
-ax2.set_ylabel('Grid Capacity Headroom (%)', color=color_headroom, fontweight='bold')
-line2 = ax2.plot(cycles, headroom_profile, color=color_headroom, linewidth=2.5, marker='s', linestyle='--', label='Grid Headroom (%)')
-ax2.tick_params(axis='y', labelcolor=color_headroom)
-
-# Apply sleek styling boundaries
-plt.title('SLB RESONANT SYSTEMS: TRANSMISSION CONSTRAINT MITIGATION MATRIX', color='#ffffff', fontsize=11, fontweight='bold', pad=15)
-fig.tight_layout()
-plt.grid(True, color='#333333', linestyle=':', alpha=0.6)
-
-# Save the visual asset clean to your local Desktop interface
-plt.savefig('/Users/stuartbreakell/Desktop/grid_optimization_matrix.png', dpi=300, bbox_inches='tight')
-print("\n==========================================================================")
-print("✅ VISUAL ASSET COMPILED CLEANLY: grid_optimization_matrix.png")
-print("📍 PATH: Saved directly onto your MacBook Desktop layout.")
-print("==========================================================================\n")
 #!/usr/bin/env python3
 """
-SLB RESONANT SYSTEMS - SYSTEM VERSION 1.1.0
-MULTI-PHYSICS VALIDATION & TRANSIENT TRANSLATION UTILITY
+SLB RESONANT SYSTEMS // EMPIRICAL BENCHMARK CHART GENERATOR
+Reads b6_live_validation_log.csv in read-only mode and outputs high-resolution
+visual charts (B6_EMPIRICAL_BENCHMARK_CHARTS.png) for technical presentations.
 """
-import os
-import numpy as np
-import matplotlib.pyplot as plt
 
-def run_simulation_plot():
-    print("[*] Initializing SLB Resonant Engine v1.1.0 Multi-Physics Trace...")
-    
-    # 1000 Time steps simulating an active transient grid shock event
-    time = np.linspace(0, 100, 1000)
-    
-    # Unmanaged System State: Unstable Phase Jitter & Thermal Overload
-    unmanaged_jitter = 15.0 * np.sin(0.4 * time) * np.exp(-0.01 * time) + np.random.normal(0, 2.5, 1000)
-    unmanaged_sag = 20.0 + 15.0 * (1 - np.exp(-0.05 * time)) + np.random.normal(0, 0.5, 1000)
-    
-    # SLB Resonant Managed State: Dampened strictly to 0.7408 ps / 24.82 mm limits
-    managed_jitter = 0.7408 + 2.0 * np.sin(0.8 * time) * np.exp(-0.15 * time) + np.random.normal(0, 0.05, 1000)
-    managed_sag = np.minimum(24.82, 20.0 + 4.82 * (1 - np.exp(-0.2 * time)) + np.random.normal(0, 0.02, 1000))
-    
-    # Constructing a dual-axis industrial engineering plot
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11, 7), sharex=True)
-    fig.suptitle('SLB RESONANT SYSTEMS v1.1.0: TRANSIENT SIMULATION TRACE\nSYSTEM RUNTIME: THE NORTH WEST, UK // METRIC CEILINGS LOCK', 
-                 fontsize=12, fontweight='bold', color='#111111', y=0.96)
-    
-    # Plot 1: Jitter Floor Compression
-    ax1.plot(time, unmanaged_jitter, color='#d9534f', linestyle='--', alpha=0.6, label='Unmanaged Grid Node (Phase Jitter Fault)')
-    ax1.plot(time, managed_jitter, color='#0275d8', linewidth=2, label='SLB Resonant Engine (Active Jitter Floor: 0.7408 ps)')
-    ax1.axhline(0.7408, color='#5cb85c', linestyle=':', linewidth=1.5, label='Target Friction Floor Baseline')
-    ax1.set_ylabel('Phase Jitter Variance (ps)', fontsize=9, fontweight='bold')
-    ax1.grid(True, linestyle=':', alpha=0.5)
-    ax1.legend(loc='upper right', frameon=True, facecolor='#ffffff', edgecolor='none')
-    
-    # Plot 2: Thermal Sag Suppression Curve
-    ax2.plot(time, unmanaged_sag, color='#d9534f', linestyle='--', alpha=0.6, label='ACSR Thermal Ceiling Breach (>35mm Sag Line)')
-    ax2.plot(time, managed_sag, color='#5bc0de', linewidth=2, label='SLB Resonant Engine (Stabilized Sag Limit: 24.82 mm)')
-    ax2.axhline(24.82, color='#f0ad4e', linestyle=':', linewidth=1.5, label='ACSR Thermal Ceiling Constraint')
-    ax2.set_xlabel('Simulation Runtime Window (Time-Steps)', fontsize=9, fontweight='bold')
-    ax2.set_ylabel('ACSR Conductor Thermal Sag (mm)', fontsize=9, fontweight='bold')
-    ax2.grid(True, linestyle=':', alpha=0.5)
-    ax2.legend(loc='lower right', frameon=True, facecolor='#ffffff', edgecolor='none')
-    
+import csv
+import os
+from datetime import datetime
+import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
+
+LOG_FILE = "b6_live_validation_log.csv"
+OUTPUT_PNG = "B6_EMPIRICAL_BENCHMARK_CHARTS.png"
+
+
+def build_charts():
+    if not os.path.isfile(LOG_FILE):
+        print(f"[ERROR] {LOG_FILE} not found.")
+        return
+
+    times = []
+    freqs = []
+    winds = []
+    bess_mw = []
+    cum_savings_k = []
+    running_total = 0.0
+
+    with open(LOG_FILE, mode="r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            try:
+                dt = datetime.strptime(row["utc_timestamp"], "%Y-%m-%dT%H:%M:%SZ")
+                times.append(dt)
+                freqs.append(float(row["uk_frequency_hz"]))
+                winds.append(float(row["nw_wind_pct"]))
+                bess_mw.append(float(row["optimal_bess_dispatch_mw"]))
+                running_total += float(row["net_savings_gbp"])
+                cum_savings_k.append(running_total / 1000.0)
+            except (ValueError, KeyError):
+                continue
+
+    if not times:
+        print("[WARN] No valid rows found to plot.")
+        return
+
+    plt.style.use("dark_background")
+    fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(13, 10), sharex=True)
+    fig.patch.set_facecolor("#0b111e")
+
+    for ax in (ax1, ax2, ax3):
+        ax.set_facecolor("#131c31")
+        ax.grid(True, linestyle="--", alpha=0.25, color="#94a3b8")
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+
+    # Panel 1: Live UK Grid Frequency (50 Hz Target)
+    ax1.plot(times, freqs, color="#38bdf8", linewidth=1.1, label="Live Elexon UK Frequency (Hz)")
+    ax1.axhline(50.000, color="#34d399", linestyle="--", linewidth=1.0, alpha=0.8, label="50.000 Hz Statutory Target")
+    ax1.set_ylabel("Frequency (Hz)", fontsize=10, fontweight="bold", color="#e2e8f0")
+    ax1.set_title(
+        f"SLB Resonant Systems — B6 Boundary Empirical Benchmark ({len(times)} Live Intervals | {min(times).strftime('%d %b')}–{max(times).strftime('%d %b %Y')})",
+        fontsize=13,
+        fontweight="bold",
+        color="#f8fafc",
+        pad=14
+    )
+    ax1.legend(loc="upper right", frameon=True, facecolor="#0b111e", fontsize=9)
+
+    # Panel 2: NW Wind Share (%) vs Optimised BESS Dispatch (MW)
+    ax2_twin = ax2.twinx()
+    ax2_twin.spines["top"].set_visible(False)
+    p1 = ax2.fill_between(times, bess_mw, color="#f59e0b", alpha=0.35, label="Optimised BESS Absorption (MW)")
+    ax2.plot(times, bess_mw, color="#fbbf24", linewidth=1.0)
+    p2, = ax2_twin.plot(times, winds, color="#a78bfa", linewidth=1.1, alpha=0.85, label="NW England Wind Share (%)")
+
+    ax2.set_ylabel("BESS Dispatch (MW)", fontsize=10, fontweight="bold", color="#fbbf24")
+    ax2_twin.set_ylabel("NW Wind Share (%)", fontsize=10, fontweight="bold", color="#a78bfa")
+    ax2_twin.set_ylim(0, 100)
+    ax2.legend(handles=[p1, p2], loc="upper left", frameon=True, facecolor="#0b111e", fontsize=9)
+
+    # Panel 3: Cumulative Avoided NESO Constraint Cost (£k)
+    ax3.fill_between(times, cum_savings_k, color="#10b981", alpha=0.25)
+    ax3.plot(times, cum_savings_k, color="#34d399", linewidth=1.8, label=f"Cumulative Avoided Constraint Cost (£{running_total:,.0f} Total)")
+    ax3.set_ylabel("Net Savings (£k)", fontsize=10, fontweight="bold", color="#34d399")
+    ax3.set_xlabel("UTC Timestamp (5-Minute Empirical Telemetry)", fontsize=10, fontweight="bold", color="#e2e8f0")
+    ax3.legend(loc="upper left", frameon=True, facecolor="#0b111e", fontsize=9)
+
+    ax3.xaxis.set_major_formatter(mdates.DateFormatter("%d %b\n%H:%M"))
+    fig.autofmt_xdate(rotation=0, ha="center")
+
     plt.tight_layout()
-    
-    # Output file definition
-    output_filename = 'slb_v110_validation.png'
-    plt.savefig(output_filename, dpi=150, bbox_inches='tight')
-    plt.close()
-    
-    print(f"[+] Multi-physics telemetry visualization successfully compiled to: {output_filename}")
+    plt.savefig(OUTPUT_PNG, dpi=220, facecolor=fig.get_facecolor())
+    print(f"\n[SAVED] High-resolution 3-panel chart written to: {OUTPUT_PNG}\n")
+
 
 if __name__ == "__main__":
-    run_simulation_plot()
+    build_charts()
