@@ -98,10 +98,10 @@ class UKCatenaryTelemetryEngine:
         recommended_speed_mph = int(train_speed_mph)
         status = "NOMINAL WCML LINE SPEED (125 MPH CLEARED)"
 
-        if critical_velocity_ratio > self.max_critical_velocity_ratio or wire_temp_c >= 55.0:
+        if critical_velocity_ratio > self.max_critical_velocity_ratio or wire_temp_c >= 55.0 or additional_sag_mm >= 800.0:
             recommended_speed_mph = 60
             status = "CRITICAL OLE THERMAL/DYNAMIC LIMIT: IMPOSE 60 MPH ESR"
-        elif wire_temp_c >= self.heatwave_wire_limit_c or gust_ms >= 22.0 or critical_velocity_ratio >= 0.62:
+        elif wire_temp_c >= self.heatwave_wire_limit_c or additional_sag_mm >= 650.0 or gust_ms >= 22.0 or critical_velocity_ratio >= 0.62:
             recommended_speed_mph = 90
             status = "PRE-EMPTIVE OLE ADVISORY: IMPOSE 90 MPH THERMAL/GUST ESR"
 
