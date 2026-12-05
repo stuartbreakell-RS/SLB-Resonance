@@ -53,4 +53,4 @@ python3 -m unittest uk_grid_constraint_optimiser_test.py
 
 ## Contact
 * **Stuart Breakell** — Warrington, Cheshire, UK
-* **LinkedIn:** [https://linkedin.com](https://linkedin.com)
+* **LinkedIn:** [Stuart Breakell on LinkedIn](https://www.linkedin.com/in/stuart-breakell)
